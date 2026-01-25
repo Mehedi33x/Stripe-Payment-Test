@@ -6,10 +6,21 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 class StripeController extends Controller
 {
+    // public function index()
+    // {
+    //     $products = Http::get('https://api.escuelajs.co/api/v1/products')->json();
+    //     // dd($products);
+    //     return view('welcome', compact('products'));
+    // }
     public function index()
     {
-        $products = Http::get('https://api.escuelajs.co/api/v1/products')->json();
-        // dd($products);
+        \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
+        $products = \Stripe\Product::all();
+        foreach ($products->data as &$product) {
+            $price = \Stripe\Price::retrieve($product->default_price);
+            $product->price = $price->unit_amount / 100;  
+            $product->currency = $price->currency;  
+        }
         return view('welcome', compact('products'));
     }
     public function createCheckoutSession(Request $request)
@@ -39,7 +50,7 @@ class StripeController extends Controller
             'metadata' => [
                 'payment_id' => $payment->id,
             ],
-            'success_url' => route('stripe.success'),
+            'success_url' => route('home.index'),
             'cancel_url' => route('stripe.cancel'),
         ]);
         $payment->update([

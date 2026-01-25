@@ -11,7 +11,7 @@ use App\Http\Controllers\StripeWebhookController;
 /**
  * Stripe Checkout (default Stripe UI)
  */
-Route::get('/', [StripeController::class, 'index']); 
+Route::get('/', [StripeController::class, 'index'])->name('home.index'); 
 Route::post('stripe/checkout', [StripeController::class, 'createCheckoutSession'])
     ->name('stripe.checkout');
 
